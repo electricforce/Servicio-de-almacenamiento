@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMA - Kiosko Farmacia Inteligente</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- ================= CONTENEDOR 1: LOGIN ================= -->
+    <div id="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-robot login-logo-icon"></i>
+                <h1>SIMA</h1>
+                <p>Farmacia Autónoma Inteligente</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Correo Electrónico</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="login-email" required placeholder="admin@kiosko.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="width: 100%; justify-content: center; margin-top: 1.5rem;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= CONTENEDOR 2: APP DE ADMINISTRACIÓN (OCULTA POR DEFECTO) ================= -->
+    <div id="app-container" style="display: none; width: 100%; min-height: 100vh;">
+        <!-- Cabecera Móvil (solo visible en pantallas pequeñas) -->
+        <header class="mobile-header">
+            <div class="mobile-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>SIMA</span>
+            </div>
+            <button id="btn-mobile-logout" class="btn-mobile-logout-icon" title="Cerrar Sesión">
+                <i class="fa-solid fa-sign-out-alt"></i>
+            </button>
+        </header>
+
+        <!-- --- BARRA LATERAL DE NAVEGACIÓN --- -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>SIMA Kiosko</span>
+            </div>
+
+            <!-- Información del Usuario Logueado -->
+            <div class="user-profile-sidebar">
+                <div class="user-avatar"><i class="fa-solid fa-user-gear"></i></div>
+                <div class="user-info-side">
+                    <span id="user-display-name">Cargando...</span>
+                    <span id="user-display-role" class="badge-role">Rol</span>
+                </div>
+            </div>
+            
+            <nav style="margin-top: 1.5rem;">
+                <ul class="nav-links">
+                    <li class="nav-item active" data-panel="dashboard">
+                        <a href="#"><i class="fa-solid fa-chart-pie"></i>Dashboard</a>
+                    </li>
+                    <li class="nav-item" data-panel="medicamentos">
+                        <a href="#"><i class="fa-solid fa-pills"></i>Medicamentos</a>
+                    </li>
+                    <li class="nav-item" data-panel="racks">
+                        <a href="#"><i class="fa-solid fa-cubes"></i>Racks Ender 3</a>
+                    </li>
+                    <li class="nav-item" data-panel="scanner">
+                        <a href="#"><i class="fa-solid fa-camera"></i>Scanner de Cámara</a>
+                    </li>
+                    <li class="nav-item" data-panel="bitacora">
+                        <a href="#"><i class="fa-solid fa-receipt"></i>Bitácora</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div style="margin-top: 2rem;">
+                <button class="btn btn-danger btn-block" id="btn-logout" style="width: 100%; justify-content: center;">
+                    <i class="fa-solid fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </div>
+
+            <div class="connection-status">
+                <div class="connection-dot" id="connDot"></div>
+                <span id="connText">Verificando API...</span>
+            </div>
+        </aside>
+
+        <!-- --- CONTENIDO PRINCIPAL --- -->
+        <main class="main-content">
+
+            <!-- ================= PANEL 1: DASHBOARD ================= -->
+            <section id="panel-dashboard" class="view-panel active">
+                <div class="header-actions">
+                    <div class="page-title">
+                        <h1>Dashboard</h1>
+                        <p>Monitoreo en tiempo real del Kiosko de Almacenamiento.</p>
+                    </div>
+                </div>
+
+                <!-- Grid de estadísticas -->
+                <div class="stats-grid">
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>Medicamentos</h3>
+                            <p id="stat-total-meds">0</p>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>Racks Activos</h3>
+                            <p id="stat-total-racks">0</p>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-grip"></i></div>
+                    </div>
+                    <div class="card stat-card alert">
+                        <div class="stat-info">
+                            <h3>Stock Crítico</h3>
+                            <p id="stat-critical-stock">0</p>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-info">
+                            <h3>Transacciones</h3>
+                            <p id="stat-total-txs">0</p>
+                        </div>
+                        <div class="stat-icon"><i class="fa-solid fa-history"></i></div>
+                    </div>
+                </div>
+
+                <!-- Detalles del dashboard -->
+                <div class="dashboard-details">
+                    <!-- Racks con stock crítico -->
+                    <div class="card">
+                        <h2>Alertas de Inventario Bajo</h2>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Rack</th>
+                                        <th>Medicamento</th>
+                                        <th>Cantidad</th>
+                                        <th class="hide-mobile">Minimo</th>
+                                        <th class="hide-mobile">Lote</th>
+                                        <th class="hide-mobile">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-alerts-body">
+                                    <tr>
+                                        <td colspan="6" style="text-align: center; color: var(--color-text-muted);">Cargando alertas...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Resumen de últimas transacciones -->
+                    <div class="card">
+                        <h2>Últimos Eventos</h2>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Evento</th>
+                                        <th>Rack</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-events-body">
+                                    <tr>
+                                        <td colspan="3" style="text-align: center; color: var(--color-text-muted);">Cargando eventos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= PANEL 2: MEDICAMENTOS ================= -->
+            <section id="panel-medicamentos" class="view-panel">
+                <div class="header-actions">
+                    <div class="page-title">
+                        <h1>Catálogo de Medicamentos</h1>
+                        <p>Gestiona los medicamentos disponibles para despacho en el Kiosko.</p>
+                    </div>
+                    <div class="header-buttons">
+                        <div class="search-bar">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="med-search-input" placeholder="Buscar por nombre o código...">
+                        </div>
+                        <button class="btn btn-secondary" id="btn-nav-to-scan">
+                            <i class="fa-solid fa-camera"></i> Escanear
+                        </button>
+                        <button class="btn btn-primary" id="btn-open-med-modal">
+                            <i class="fa-solid fa-plus"></i> Nuevo Medicamento
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="hide-mobile">ID</th>
+                                    <th>Código Barras</th>
+                                    <th>Nombre Comercial</th>
+                                    <th>Principio Activo</th>
+                                    <th class="hide-mobile">Presentación</th>
+                                    <th class="hide-mobile">Laboratorio</th>
+                                    <th>Stock Mín.</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="meds-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: var(--color-text-muted);">Cargando medicamentos...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= PANEL 3: RACKS (ENDER 3 MAP) ================= -->
+            <section id="panel-racks" class="view-panel">
+                <div class="header-actions">
+                    <div class="page-title">
+                        <h1>Racks de Almacenamiento (Ender 3)</h1>
+                        <p>Distribución física, stock e información espacial de coordenadas.</p>
+                    </div>
+                    <button class="btn btn-primary" id="btn-open-rack-modal">
+                        <i class="fa-solid fa-plus"></i> Configurar Nuevo Rack
+                    </button>
+                </div>
+
+                <div class="rack-grid-container">
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h2>Esquema de Racks Físicos</h2>
+                            <div style="display: flex; gap: 15px; font-size: 0.85rem;">
+                                <span><i class="fa-solid fa-circle" style="color: var(--status-success);"></i> Operativo</span>
+                                <span><i class="fa-solid fa-circle" style="color: var(--status-warning);"></i> Mantenimiento</span>
+                                <span><i class="fa-solid fa-circle" style="color: var(--status-danger);"></i> Stock Bajo</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Cuadrícula física de los racks -->
+                        <div class="rack-grid" id="racks-grid-view">
+                            <!-- Generado dinámicamente por JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= PANEL 4: SCANNER (CAMARA WEB) ================= -->
+            <section id="panel-scanner" class="view-panel">
+                <div class="header-actions">
+                    <div class="page-title">
+                        <h1>Scanner de Cámara</h1>
+                        <p>Escanea códigos de barras con tu cámara web para buscar o reabastecer stock.</p>
+                    </div>
+                </div>
+
+                <div class="scanner-container">
+                    <!-- Lector de cámara -->
+                    <div class="card camera-viewport">
+                        <div id="reader"></div>
+                    </div>
+
+                    <!-- Resultados del scanner -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Tarjeta con código leído -->
+                        <div class="card scanner-result-card">
+                            <div class="scanned-code-title">Último Código Detectado</div>
+                            <div class="scanned-code-value" id="scanner-output-code">Ninguno</div>
+                            
+                            <div id="scanner-searching-loader" style="display: none; color: var(--color-text-muted);">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Buscando en base de datos...
+                            </div>
+                        </div>
+
+                        <!-- Detalles del medicamento encontrado -->
+                        <div class="card" id="scanner-result-details" style="display: none;">
+                            <h2 id="scanned-med-name" style="margin-bottom: 0.5rem; color: #fff;">-</h2>
+                            <p id="scanned-med-principle" style="color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 1.2rem;">-</p>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.95rem; margin-bottom: 1.5rem;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--color-text-muted);">Código Barras:</span>
+                                    <span id="scanned-med-barcode" style="font-weight: 500;">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--color-text-muted);">Presentación:</span>
+                                    <span id="scanned-med-pres" style="font-weight: 500;">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--color-text-muted);">Laboratorio:</span>
+                                    <span id="scanned-med-lab" style="font-weight: 500;">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--color-text-muted);">Stock Crítico Mínimo:</span>
+                                    <span id="scanned-med-stock-min" class="badge badge-warning">-</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-primary" id="btn-scanned-update-stock">
+                                    <i class="fa-solid fa-boxes-stacked"></i> Ver Racks
+                                </button>
+                                <button class="btn btn-secondary" id="btn-scanned-edit-med">
+                                    <i class="fa-solid fa-edit"></i> Editar Medicamento
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje si no existe -->
+                        <div class="card" id="scanner-result-not-found" style="display: none; border-color: rgba(245, 158, 11, 0.4);">
+                            <div style="color: var(--status-warning); font-size: 1.8rem; margin-bottom: 0.5rem;">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <h3 style="color: #fff; margin-bottom: 0.5rem;">Medicamento no registrado</h3>
+                            <p style="color: var(--color-text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">
+                                El código de barras leído no coincide con ningún medicamento en el catálogo actual del kiosko.
+                            </p>
+                            <button class="btn btn-cyan" id="btn-scanned-create-med">
+                                <i class="fa-solid fa-plus"></i> Registrar Medicamento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ================= PANEL 5: BITÁCORA ================= -->
+            <section id="panel-bitacora" class="view-panel">
+                <div class="header-actions">
+                    <div class="page-title">
+                        <h1>Bitácora de Transacciones</h1>
+                        <p>Registro histórico detallado de movimientos e inventario del kiosko.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="hide-mobile">ID</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo de Evento</th>
+                                    <th>Rack</th>
+                                    <th>Unidades</th>
+                                    <th class="hide-mobile">Token Hospital</th>
+                                    <th class="hide-mobile">Sensor Confirmación</th>
+                                    <th class="hide-mobile">Usuario</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bitacora-table-body">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; color: var(--color-text-muted);">Cargando registros de bitácora...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Barra de Navegación Inferior (solo visible en pantallas pequeñas) -->
+        <nav class="mobile-nav">
+            <a href="#" class="mobile-nav-item active" data-panel="dashboard">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-panel="medicamentos">
+                <i class="fa-solid fa-pills"></i>
+                <span>Catálogo</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-panel="racks">
+                <i class="fa-solid fa-cubes"></i>
+                <span>Racks</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-panel="scanner">
+                <i class="fa-solid fa-camera"></i>
+                <span>Scanner</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-panel="bitacora">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Historial</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- ================= MODAL: MEDICAMENTO (CREAR/EDITAR) ================= -->
+    <div class="modal-overlay" id="modal-med">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="med-modal-title">Nuevo Medicamento</h2>
+                <button class="modal-close" id="btn-close-med-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="med-form">
+                <input type="hidden" id="med-id-field">
+                
+                <div class="form-group">
+                    <label for="med-barcode">Código de Barras *</label>
+                    <input type="text" id="med-barcode" required placeholder="Ej: 770123456789">
+                </div>
+
+                <div class="form-group">
+                    <label for="med-name">Nombre Comercial *</label>
+                    <input type="text" id="med-name" required placeholder="Ej: Amoxicilina 500mg">
+                </div>
+
+                <div class="form-group">
+                    <label for="med-active">Principio Activo *</label>
+                    <input type="text" id="med-active" required placeholder="Ej: Amoxicilina">
+                </div>
+
+                <div class="form-group row">
+                    <div>
+                        <label for="med-pres">Presentación</label>
+                        <input type="text" id="med-pres" placeholder="Ej: Caja x20">
+                    </div>
+                    <div>
+                        <label for="med-lab">Laboratorio</label>
+                        <input type="text" id="med-lab" placeholder="Ej: Genfar">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="med-stock-min">Stock Crítico Mínimo</label>
+                    <input type="number" id="med-stock-min" value="3" min="1">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-med-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL: RACK (CREAR/EDITAR) ================= -->
+    <div class="modal-overlay" id="modal-rack">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="rack-modal-title">Configurar Rack</h2>
+                <button class="modal-close" id="btn-close-rack-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="rack-form">
+                <div class="form-group">
+                    <label for="rack-id">ID Rack * (Ej: A1, B3)</label>
+                    <input type="text" id="rack-id" required placeholder="Ej: A1">
+                </div>
+
+                <div class="form-group">
+                    <label for="rack-med-id">Medicamento Asignado</label>
+                    <select id="rack-med-id">
+                        <option value="">-- Ninguno (Vacío) --</option>
+                        <!-- Medicamentos sembrados dinámicamente -->
+                    </select>
+                </div>
+
+                <div class="form-group row">
+                    <div>
+                        <label for="rack-qty">Cantidad Actual</label>
+                        <input type="number" id="rack-qty" value="0" min="0">
+                    </div>
+                    <div>
+                        <label for="rack-max">Capacidad Máxima *</label>
+                        <input type="number" id="rack-max" value="15" min="1" required>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <div>
+                        <label for="rack-lote">Número de Lote</label>
+                        <input type="text" id="rack-lote" placeholder="Ej: LOTE-XYZ">
+                    </div>
+                    <div>
+                        <label for="rack-expiration">Fecha Expiración (YYYY-MM-DD)</label>
+                        <input type="date" id="rack-expiration">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Coordenadas Físicas en Ender 3 *</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                        <div>
+                            <label style="font-size:0.75rem;">X (mm)</label>
+                            <input type="number" id="rack-x" step="0.1" required placeholder="0.0">
+                        </div>
+                        <div>
+                            <label style="font-size:0.75rem;">Y (mm)</label>
+                            <input type="number" id="rack-y" step="0.1" required placeholder="0.0">
+                        </div>
+                        <div>
+                            <label style="font-size:0.75rem;">Z (mm)</label>
+                            <input type="number" id="rack-z" step="0.1" required placeholder="0.0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="rack-state">Estado</label>
+                    <select id="rack-state">
+                        <option value="operativo">Operativo</option>
+                        <option value="mantenimiento">Mantenimiento</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-rack-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL: DETALLES DE RACK (Y DESPACHO) ================= -->
+    <div class="modal-overlay" id="modal-rack-detail">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalle del Rack <span id="detail-rack-title-id">-</span></h2>
+                <button class="modal-close" id="btn-close-rack-detail-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 1.2rem; font-size: 0.95rem;">
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--color-text-muted);">Medicamento:</span>
+                    <span id="detail-rack-med" style="font-weight: 600;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--color-text-muted);">Cantidad:</span>
+                    <span id="detail-rack-qty" style="font-weight: 600;">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--color-text-muted);">Lote:</span>
+                    <span id="detail-rack-lote">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--color-text-muted);">Fecha Expiración:</span>
+                    <span id="detail-rack-exp">-</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--color-text-muted);">Coordenadas Ender 3:</span>
+                    <span>X: <strong id="detail-rack-x">-</strong> | Y: <strong id="detail-rack-y">-</strong> | Z: <strong id="detail-rack-z">-</strong></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                    <span style="color: var(--color-text-muted);">Estado:</span>
+                    <span id="detail-rack-state">-</span>
+                </div>
+
+                <!-- Formulario de Despacho Manual -->
+                <div class="card" id="detail-rack-dispatch-container" style="margin-top: 1rem; border-color: rgba(0, 112, 243, 0.3);">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.8rem; color: #fff;">Despacho Manual de Receta</h3>
+                    
+                    <div class="form-group" style="margin-bottom: 0.8rem;">
+                        <label for="dispatch-token">Token de la Receta (Hospital) *</label>
+                        <input type="text" id="dispatch-token" placeholder="Ej: TOKEN-HOSPITAL-1234">
+                    </div>
+                    
+                    <button class="btn btn-primary" id="btn-dispatch-submit" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-paper-plane"></i> Ejecutar Despacho
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 1.5rem;">
+                <button class="btn btn-secondary" id="btn-detail-edit-rack">Editar Rack</button>
+                <button class="btn btn-secondary" id="btn-close-rack-detail-modal-footer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- --- TOAST NOTIFICATIONS BANNER --- -->
+    <div class="notification-toast" id="toast">
+        <i class="fa-solid fa-circle-info" id="toast-icon"></i>
+        <span id="toast-message">Mensaje de notificación</span>
+    </div>
+
+    <!-- Cargar JavaScript principal -->
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

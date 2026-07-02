@@ -1,0 +1,53 @@
+services:
+  # Servicio Backend (FastAPI API)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sima_backend_api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Volumen persistente para asegurar que la base de datos sqlite no se pierda al reiniciar
+      - sqlite_data:/app
+    environment:
+      - ENDER_CONTROLLER_URL=http://controlador_ender:8001
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - controlador_ender
+    restart: always
+
+  # Servicio Frontend (Vite / Nginx)
+  web:
+    build:
+      context: ./interfaz_web
+      dockerfile: Dockerfile
+    container_name: sima_frontend_web
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - api
+    restart: always
+
+  # Servicio de Control Físico de Impresora Ender 3
+  controlador_ender:
+    build:
+      context: ./controlador_ender
+      dockerfile: Dockerfile
+    container_name: sima_controlador_ender
+    ports:
+      - "8001:8001"
+    # Mapeo del dispositivo USB serial físico desde el Host Linux al contenedor.
+    # NOTA: Si estás probando en Windows o macOS sin la impresora física conectada,
+    # debes comentar las dos líneas de 'devices' siguientes para que docker-compose no falle.
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0"
+    environment:
+      - SERIAL_PORT=/dev/ttyUSB0
+      - SERIAL_BAUDRATE=115200
+      - PYTHONUNBUFFERED=1
+    restart: always
+
+volumes:
+  sqlite_data:
